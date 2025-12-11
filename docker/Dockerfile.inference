@@ -1,0 +1,18 @@
+FROM public.ecr.aws/amazonlinux/amazonlinux:2023
+
+RUN dnf -y update && \
+    dnf -y install python3.12 python3.12-pip shadow-utils && \
+    dnf clean all
+
+RUN useradd -m -u 1000 appuser
+WORKDIR /app
+
+COPY pyproject.toml ./
+RUN pip3.12 install --upgrade pip uv && uv pip install flask torch torchvision pillow ultralytics --system
+
+COPY src/steps/inference.py ./inference.py
+
+EXPOSE 8080
+USER appuser
+
+CMD ["python3.12", "inference.py"]
