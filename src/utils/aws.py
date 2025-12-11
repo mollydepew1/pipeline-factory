@@ -2,24 +2,17 @@
 AWS utility functions for interacting with AWS services.
 """
 
+from sagemaker.session import Session
 
-def upload_to_s3(local_path, s3_path):
+
+def sm_session(region: str) -> Session:
     """
-    Upload a file to S3.
+    Create a SageMaker session.
 
     Args:
-        local_path: Local file path
-        s3_path: S3 destination path
-    """
-    pass
+        region: AWS region
 
-
-def download_from_s3(s3_path, local_path):
+    Returns:
+        SageMaker Session object
     """
-    Download a file from S3.
-
-    Args:
-        s3_path: S3 source path
-        local_path: Local destination path
-    """
-    pass
+    return Session(default_bucket=None)

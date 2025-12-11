@@ -1,0 +1,34 @@
+# Shared infrastructure configuration
+# Used by all model pipelines
+
+project:
+  region: "us-east-1"
+  role_arn: "arn:aws:iam::738296499320:role/SageMakerExecutionRole"
+  
+data:
+  # Shared S3 bucket for all models
+  bucket: "mlops-testing-738296499320"
+  input_base_path: "s3://mlops-testing-738296499320/data/input"
+  output_base_path: "s3://mlops-testing-738296499320/data/output"
+  
+# Default compute resources (can be overridden per model)
+compute:
+  default_instance_type: "ml.m5.xlarge"
+  default_instance_count: 1
+  max_runtime_hours: 4
+  
+# Monitoring and alerting
+monitoring:
+  cloudwatch_log_group: "/aws/sagemaker/mlops-pipeline"
+  enable_model_monitor: true
+  
+# Security settings
+security:
+  vpc_config:
+    enable_vpc: false  # Set to true for production
+    security_group_ids: []
+    subnets: []
+  
+  encryption:
+    enable_encryption: true
+    kms_key_id: "alias/aws/sagemaker"

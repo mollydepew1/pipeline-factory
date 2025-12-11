@@ -1,25 +1,24 @@
 from __future__ import annotations
 
 import logging
-from typing import Any, Dict, List
-from src.steps.basepipelinestep import BasePipelineStep
+from src.base.basepipelinestep import BasePipelineStep
 
-from sagemaker.workflow.steps import TrainingStep, CacheConfig
-from sagemaker.workflow.step_collections import RegisterModel, ProcessingStep
+from sagemaker.workflow.steps import TrainingStep, ProcessingStep
+from sagemaker.workflow.step_collections import RegisterModel
 from sagemaker.workflow.conditions import ConditionGreaterThanOrEqualTo
 from sagemaker.workflow.condition_step import ConditionStep
 from sagemaker.workflow.properties import PropertyFile
-from sagemaker.workflow.retry import RetryConfig
-
-from sagemaker import image_uris
 
 
-logger = logging.getLogger(__name__)    
+logger = logging.getLogger(__name__)
+
 
 class RegisterModelComponent(BasePipelineStep[ConditionStep]):
     """Pipeline step for registering model with conditional threshold."""
 
-    def build(self, train_step: TrainingStep, eval_step: ProcessingStep) -> ConditionStep:
+    def build(
+        self, train_step: TrainingStep, eval_step: ProcessingStep
+    ) -> ConditionStep:
         eval_cfg = self.cfg["evaluation"]
         inf_cfg = self.cfg["inference"]
         pipe_cfg = self.cfg["pipeline"]

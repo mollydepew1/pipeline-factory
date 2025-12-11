@@ -1,0 +1,35 @@
+# Scikit-learn Model Configuration Template  
+model:
+  name: "my-sklearn-model"
+  type: "classifier"  # or "regressor"
+  framework: "sklearn"
+  owner: "your-email@company.com"
+  description: "Description of your model"
+  
+  parameters:
+    # Add your model-specific parameters here
+    n_estimators: 100
+    max_depth: 10
+
+data:
+  source: "your_data_source"  # Reference from shared/data_sources.yaml
+  target_column: "target"
+  
+  preprocessing:
+    normalize: true
+    handle_missing: "median"
+    feature_selection: []
+
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  cross_validation_folds: 5
+  random_state: 42
+
+pipeline:
+  name: "my-sklearn-pipeline"
+  schedule: "cron(0 2 * * MON)"
+
+deployment:
+  auto_deploy: false
+  deployment_approval_required: true
