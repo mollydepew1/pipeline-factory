@@ -1,0 +1,49 @@
+# Sample configuration file for MLOps pipeline
+
+pipeline:
+  name: "sample-pipeline"
+  version: "1.0.0"
+
+data:
+  input_path: "../data/input"
+  output_path: "../data/output"
+
+model:
+  type: "classifier"
+  parameters:
+    # SageMaker/deep learning parameters
+    learning_rate: 0.001
+    epochs: 10
+    batch_size: 32
+    # Local scikit-learn parameters
+    n_samples: 1000
+    n_features: 20
+    n_estimators: 100
+    max_depth: null
+
+preprocessing:
+  normalize: true
+  feature_columns: []
+  script_path: "src/steps/preprocess.py"  # Path to your custom preprocessing script
+
+training:
+  test_size: 0.2
+  random_state: 42
+  script_path: "src/training/train.py"  # Path to your custom training script
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+  script_path: "src/steps/evaluate.py"  # Path to your custom evaluation script
+
+inference:
+  script_path: "src/steps/inference.py"  # Path to your custom inference script
+
+runtime:
+  mode: "local"
+
+mlflow:
+  tracking_uri: "http://localhost:5000"
+  experiment_name: "sample-pipeline-local"

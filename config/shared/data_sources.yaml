@@ -1,0 +1,59 @@
+# Shared data source configurations
+# Reference these in individual model configs
+
+data_sources:
+  customer_features:
+    description: "Customer demographic and behavioral features"
+    input_path: "s3://mlops-testing-738296499320/data/input/customer_features"
+    format: "parquet"
+    schema:
+      - name: "customer_id"
+        type: "string"
+      - name: "age" 
+        type: "int"
+      - name: "tenure"
+        type: "int"
+      - name: "monthly_charges"
+        type: "float"
+      - name: "total_charges"
+        type: "float"
+      - name: "churned"
+        type: "bool"
+        
+  california_housing:
+    description: "California housing dataset for regression tasks"
+    input_path: "s3://mlops-testing-738296499320/data/input/california_housing"
+    format: "csv" 
+    schema:
+      - name: "MedInc"
+        type: "float"
+      - name: "HouseAge"
+        type: "float"
+      - name: "AveRooms"
+        type: "float"
+      - name: "AveBedrms" 
+        type: "float"
+      - name: "Population"
+        type: "float"
+      - name: "AveOccup"
+        type: "float"
+      - name: "Latitude"
+        type: "float"
+      - name: "Longitude"
+        type: "float"
+      - name: "MedHouseVal"
+        type: "float"
+        
+  time_series_sales:
+    description: "Daily sales time series data"
+    input_path: "s3://mlops-testing-738296499320/data/input/sales_timeseries"
+    format: "csv"
+    schema:
+      - name: "date"
+        type: "datetime"
+      - name: "sales"
+        type: "float"
+      - name: "store_id"
+        type: "string"
+      - name: "product_category"
+        type: "string"

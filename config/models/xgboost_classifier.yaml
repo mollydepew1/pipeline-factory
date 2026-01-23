@@ -1,0 +1,89 @@
+# XGBoost Classification Model Configuration
+# Owner: ML Engineer Team A
+
+model:
+  name: "customer-churn-xgboost"
+  type: "classifier" 
+  framework: "xgboost"
+  owner: "alice@company.com"
+  description: "XGBoost model for predicting customer churn"
+  
+  parameters:
+    # XGBoost hyperparameters
+    n_estimators: 100
+    max_depth: 6
+    learning_rate: 0.1
+    subsample: 0.8
+    colsample_bytree: 0.8
+    gamma: 0
+    min_child_weight: 1
+    reg_alpha: 0
+    reg_lambda: 1
+
+# Data configuration - references shared data sources
+data:
+  source: "customer_features"  # Reference to shared/data_sources.yaml
+  target_column: "churned"
+  
+  preprocessing:
+    normalize: true
+    handle_missing: "median"  # median, mean, drop
+    feature_selection:
+      - "age"
+      - "tenure"
+      - "monthly_charges"
+      - "total_charges"
+    exclude_features: []
+    
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  cross_validation_folds: 5
+  random_state: 42
+  script_path: "src/training/train_xgboost.py"
+
+evaluation:
+  metrics:
+    - accuracy
+    - precision
+    - recall
+    - f1_score
+    - roc_auc
+  threshold: 0.5
+  script_path: "src/steps/evaluate.py"
+
+# Pipeline configuration
+pipeline:
+  name: "customer-churn-xgboost-pipeline"
+  description: "End-to-end pipeline for XGBoost churn prediction"
+  schedule: "cron(0 2 * * MON)"  # Weekly retraining on Mondays at 2 AM
+  
+  # Model-specific infrastructure overrides
+  infrastructure:
+    training_instance_type: "ml.m5.xlarge"
+    training_instance_count: 1
+    max_runtime_hours: 2
+    
+    inference_instance_type: "ml.t2.medium"
+    inference_instance_count: 1
+    auto_scaling:
+      min_capacity: 1
+      max_capacity: 3
+      target_invocations_per_instance: 100
+
+# Deployment configuration
+deployment:
+  auto_deploy: false  # Require manual approval
+  deployment_approval_required: true
+  performance_threshold:
+    accuracy: 0.85
+    precision: 0.80
+  
+  endpoint_config:
+    variant_name: "AllTrafficVariant"
+    initial_weight: 1.0
+    
+monitoring:
+  enable_data_capture: true
+  sampling_percentage: 20
+  enable_model_bias_monitoring: true

@@ -1,0 +1,83 @@
+# Random Forest Regression Model Configuration  
+# Owner: ML Engineer Team B
+
+model:
+  name: "housing-price-rf"
+  type: "regressor"
+  framework: "sklearn"
+  owner: "bob@company.com"
+  description: "Random Forest model for California housing price prediction"
+  
+  parameters:
+    # RandomForest hyperparameters
+    n_estimators: 200
+    max_depth: 15
+    min_samples_split: 5
+    min_samples_leaf: 2
+    max_features: "sqrt"
+    bootstrap: true
+    random_state: 42
+
+# Data configuration
+data:
+  source: "california_housing"  # Reference to shared/data_sources.yaml
+  target_column: "MedHouseVal"
+  
+  preprocessing:
+    normalize: true
+    handle_missing: "median"
+    feature_engineering:
+      - "rooms_per_household"  # AveRooms calculation
+      - "bedrooms_per_room"    # AveBedrms / AveRooms
+      - "population_per_household"  # Population / AveOccup
+    exclude_features: []
+    
+training:
+  test_size: 0.2
+  validation_size: 0.1
+  cross_validation_folds: 5
+  random_state: 42
+  script_path: "src/training/train_sklearn.py"
+
+evaluation:
+  metrics:
+    - mae  # Mean Absolute Error
+    - mse  # Mean Squared Error
+    - rmse # Root Mean Squared Error
+    - r2   # R-squared
+  script_path: "src/steps/evaluate.py"
+
+# Pipeline configuration  
+pipeline:
+  name: "housing-price-rf-pipeline"
+  description: "End-to-end pipeline for Random Forest housing price prediction"
+  schedule: "cron(0 6 * * TUE,FRI)"  # Bi-weekly retraining
+  
+  infrastructure:
+    training_instance_type: "ml.m5.2xlarge"  # Larger for Random Forest
+    training_instance_count: 1
+    max_runtime_hours: 3
+    
+    inference_instance_type: "ml.m5.large"
+    inference_instance_count: 2
+    auto_scaling:
+      min_capacity: 2
+      max_capacity: 5
+      target_invocations_per_instance: 200
+
+# Deployment configuration
+deployment:
+  auto_deploy: true  # Auto-deploy if metrics pass
+  deployment_approval_required: false
+  performance_threshold:
+    mae: 50000  # Maximum acceptable MAE
+    r2: 0.75    # Minimum R-squared
+  
+  endpoint_config:
+    variant_name: "AllTrafficVariant"
+    initial_weight: 1.0
+
+monitoring:
+  enable_data_capture: true
+  sampling_percentage: 10
+  enable_model_bias_monitoring: false  # Not applicable for regression
